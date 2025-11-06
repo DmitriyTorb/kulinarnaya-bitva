@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Кулинарная битва</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+        sans-serif;
+      background: #f5f5f5;
+      color: #222;
+    }
+
+    .container {
+      max-width: 800px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 16px;
+    }
+
+    header h1 {
+      margin: 0 0 6px;
+      font-size: 26px;
+    }
+
+    header p {
+      margin: 0;
+      font-size: 14px;
+      color: #555;
+    }
+
+    .card {
+      background: #fff;
+      border-radius: 8px;
+      padding: 14px 16px;
+      margin-bottom: 12px;
+      border: 1px solid #ddd;
+    }
+
+    h2 {
+      margin-top: 0;
+      margin-bottom: 10px;
+      font-size: 18px;
+    }
+
+    .info-line {
+      margin: 3px 0;
+      font-size: 14px;
+    }
+
+    .info-line strong {
+      font-weight: 600;
+    }
+
+    ol {
+      padding-left: 18px;
+      margin: 6px 0;
+      font-size: 14px;
+    }
+
+    label {
+      font-size: 13px;
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    input[type="text"],
+    input[type="number"] {
+      width: 100%;
+      padding: 7px 9px;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+      font-size: 14px;
+      box-sizing: border-box;
+    }
+
+    input::placeholder {
+      color: #999;
+    }
+
+    button {
+      padding: 7px 12px;
+      border-radius: 6px;
+      border: 1px solid #333;
+      background: #333;
+      color: #fff;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    button.secondary {
+      background: #eee;
+      color: #222;
+      border-color: #ccc;
+    }
+
+    .row {
+      display: flex;
+      gap: 8px;
+      margin-top: 6px;
+      flex-wrap: wrap;
+    }
+
+    .row > * {
+      flex: 1;
+      min-width: 130px;
+    }
+
+    .participants-list {
+      margin-top: 6px;
+      font-size: 14px;
+      padding-left: 16px;
+    }
+
+    .participants-list li {
+      margin: 2px 0;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    #options {
+      margin-top: 8px;
+      margin-bottom: 10px;
+    }
+
+    .option {
+      display: block;
+      padding: 4px 6px;
+      border-radius: 6px;
+      border: 1px solid #ddd;
+      margin-bottom: 5px;
+      cursor: pointer;
+      font-size: 14px;
+    }
+
+    .option input {
+      margin-right: 6px;
+    }
+
+    #voter-counter {
+      font-size: 13px;
+      color: #555;
+      margin-bottom: 6px;
+    }
+
+    #after-vote p,
+    #all-voted p {
+      font-size: 14px;
+      margin-bottom: 8px;
+    }
+
+    .center {
+      text-align: center;
+    }
+
+    .winner {
+      font-size: 22px;
+      font-weight: 700;
+      text-align: center;
+      margin: 10px 0 4px;
+    }
+
+    .note {
+      font-size: 12px;
+      color: #777;
+      margin-top: 6px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Кулинарная битва</h1>
+    </header>
+
+    <!-- ВИЗИТКА (можно просто отредактировать текст) -->
+    <section class="card">
+      <h2>Главное</h2>
+      <p class="info-line"><strong>Когда:</strong> 15 ноября 2025, 15:00</p>
+      <p class="info-line"><strong>Где:</strong> </p>
+      <p class="info-line"><strong>Правила:</strong></p>
+      <ol>
+        <li>Каждый приносит своё блюдо.</li>
+        <li>Каждый оценивает блюда остальных.</li>
+        <li>Каждый голосует за одно понравившееся блюдо.</li>
+        <li>Голосование анонимное, телефон передаём по кругу.</li>
+      </ol>
+    </section>
+
+    <!-- НАСТРОЙКА -->
+    <section id="setup" class="card">
+      <h2>Регистрация участников</h2>
+
+      <label for="participant-input">Добавить участника:</label>
+      <div class="row">
+        <input
+          type="text"
+          id="participant-input"
+          placeholder=""
+        />
+        <button type="button" id="add-participant-btn">Добавить</button>
+      </div>
+
+      <ul id="participants-list" class="participants-list"></ul>
+
+      <div style="margin-top: 10px;">
+        <label for="voters-count">Количество участников?</label>
+        <input
+          type="number"
+          id="voters-count"
+          min="1"
+          placeholder=""
+        />
+      </div>
+
+      <div class="row" style="margin-top: 10px;">
+        <button type="button" id="start-voting-btn">Начать голосование</button>
+      </div>
+
+      <p class="note">
+        
+      </p>
+    </section>
+
+    <!-- ГОЛОСОВАНИЕ -->
+    <section id="voting" class="card hidden">
+      <h2>Голосование</h2>
+      <p id="voter-counter">Голосующий 1 из 1</p>
+
+      <form id="voting-form">
+        <p style="font-size: 14px; margin-bottom: 4px;">
+          Выберите участника:
+        </p>
+        <div id="options"></div>
+        <button type="submit">Проголосовать</button>
+      </form>
+
+      <div id="after-vote" class="hidden">
+        <p>
+          Голос сохранён. Передайте устройство следующему голосующему.
+        </p>
+        <button type="button" id="next-voter-btn" class="secondary">
+          Следующий голосующий
+        </button>
+      </div>
+
+      <div id="all-voted" class="hidden">
+        <p>
+          Все проголосовали<br />
+        </p>
+        <button type="button" id="show-winner-btn">
+          Победитель известен
+        </button>
+      </div>
+    </section>
+
+    <!-- РЕЗУЛЬТАТ -->
+    <section id="result" class="card hidden">
+      <h2>Результат</h2>
+      <p id="winner-name" class="winner"></p>
+      <p id="winner-extra" class="center" style="font-size: 14px;"></p>
+
+      <div class="center" style="margin-top: 10px;">
+        <button type="button" id="restart-btn" class="secondary">
+          Новая битва
+        </button>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const participants = [];
+    let votes = {};
+    let totalVoters = 0;
+    let currentVoter = 1;
+
+    const participantInput = document.getElementById("participant-input");
+    const addParticipantBtn = document.getElementById("add-participant-btn");
+    const participantsListEl = document.getElementById("participants-list");
+    const votersCountInput = document.getElementById("voters-count");
+    const startVotingBtn = document.getElementById("start-voting-btn");
+
+    const setupSection = document.getElementById("setup");
+    const votingSection = document.getElementById("voting");
+    const resultSection = document.getElementById("result");
+
+    const optionsEl = document.getElementById("options");
+    const votingForm = document.getElementById("voting-form");
+    const voterCounterEl = document.getElementById("voter-counter");
+    const afterVoteEl = document.getElementById("after-vote");
+    const nextVoterBtn = document.getElementById("next-voter-btn");
+    const allVotedEl = document.getElementById("all-voted");
+    const showWinnerBtn = document.getElementById("show-winner-btn");
+
+    const winnerNameEl = document.getElementById("winner-name");
+    const winnerExtraEl = document.getElementById("winner-extra");
+    const restartBtn = document.getElementById("restart-btn");
+
+    function renderParticipants() {
+      participantsListEl.innerHTML = "";
+      participants.forEach((name, index) => {
+        const li = document.createElement("li");
+        li.textContent = (index + 1) + ". " + name;
+        participantsListEl.appendChild(li);
+      });
+    }
+
+    addParticipantBtn.addEventListener("click", () => {
+      const name = participantInput.value.trim();
+      if (!name) return;
+
+      if (participants.includes(name)) {
+        alert("Такой участник уже есть в списке.");
+        return;
+      }
+
+      participants.push(name);
+      participantInput.value = "";
+      renderParticipants();
+    });
+
+    participantInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        addParticipantBtn.click();
+      }
+    });
+
+    function updateVoterCounter() {
+      voterCounterEl.textContent =
+        "Голосующий " + currentVoter + " из " + totalVoters;
+    }
+
+    function renderOptions() {
+      optionsEl.innerHTML = "";
+      participants.forEach((name) => {
+        const label = document.createElement("label");
+        label.className = "option";
+
+        const input = document.createElement("input");
+        input.type = "radio";
+        input.name = "choice";
+        input.value = name;
+
+        const span = document.createElement("span");
+        span.textContent = name;
+
+        label.appendChild(input);
+        label.appendChild(span);
+        optionsEl.appendChild(label);
+      });
+    }
+
+    function showVotingForm() {
+      votingForm.classList.remove("hidden");
+      afterVoteEl.classList.add("hidden");
+      allVotedEl.classList.add("hidden");
+
+      const radios = votingForm.querySelectorAll('input[type="radio"]');
+      radios.forEach((r) => (r.checked = false));
+    }
+
+    startVotingBtn.addEventListener("click", () => {
+      if (participants.length < 2) {
+        alert("Добавьте минимум двух участников.");
+        return;
+      }
+
+      const voters = parseInt(votersCountInput.value, 10);
+      if (!voters || voters < 1) {
+        alert("Укажите корректное количество голосующих (минимум 1).");
+        return;
+      }
+
+      totalVoters = voters;
+      currentVoter = 1;
+
+      votes = {};
+      participants.forEach((name) => {
+        votes[name] = 0;
+      });
+
+      setupSection.classList.add("hidden");
+      resultSection.classList.add("hidden");
+      votingSection.classList.remove("hidden");
+
+      renderOptions();
+      updateVoterCounter();
+      showVotingForm();
+    });
+
+    votingForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+
+      const selected = votingForm.querySelector(
+        'input[name="choice"]:checked'
+      );
+      if (!selected) {
+        alert("Пожалуйста, выберите участника.");
+        return;
+      }
+
+      const chosenName = selected.value;
+      votes[chosenName] += 1;
+
+      if (currentVoter >= totalVoters) {
+        // все проголосовали, но победителя пока не показываем
+        votingForm.classList.add("hidden");
+        afterVoteEl.classList.add("hidden");
+        allVotedEl.classList.remove("hidden");
+      } else {
+        currentVoter += 1;
+        votingForm.classList.add("hidden");
+        afterVoteEl.classList.remove("hidden");
+      }
+    });
+
+    nextVoterBtn.addEventListener("click", () => {
+      updateVoterCounter();
+      showVotingForm();
+    });
+
+    function showResults() {
+      votingSection.classList.add("hidden");
+      resultSection.classList.remove("hidden");
+
+      const voteValues = Object.values(votes);
+      const maxVotes = Math.max.apply(null, voteValues);
+
+      const winners = Object.keys(votes).filter(
+        (name) => votes[name] === maxVotes
+      );
+
+      if (winners.length === 1) {
+        winnerNameEl.textContent = winners[0];
+        winnerExtraEl.textContent = "Победитель кулинарной битвы!";
+      } else {
+        winnerNameEl.textContent = winners.join(" и ");
+        winnerExtraEl.textContent =
+          "Ничья";
+      }
+    }
+
+    showWinnerBtn.addEventListener("click", () => {
+      showResults();
+    });
+
+    restartBtn.addEventListener("click", () => {
+      participants.length = 0;
+      votes = {};
+      totalVoters = 0;
+      currentVoter = 1;
+
+      participantInput.value = "";
+      votersCountInput.value = "";
+      renderParticipants();
+
+      resultSection.classList.add("hidden");
+      votingSection.classList.add("hidden");
+      setupSection.classList.remove("hidden");
+    });
+  </script>
+</body>
+</html>
